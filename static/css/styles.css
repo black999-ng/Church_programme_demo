@@ -1,0 +1,124 @@
+/* Small extra styles including Open Sans fallback */
+body { font-family: 'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; }
+
+/* Card styling */
+.card { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.card:hover { transform: translateY(-6px); box-shadow: 0 10px 20px rgba(11,37,69,0.08); }
+.card:focus { outline: 4px solid rgba(255,215,0,0.25); box-shadow: 0 8px 18px rgba(11,37,69,0.12); }
+
+/* Modal overlay & dialog */
+#modal { z-index: 50; }
+#modal .modal-dialog { background: white; border-radius: 12px; box-shadow: 0 20px 50px rgba(11,37,69,0.25); max-height: 90vh; overflow: auto; }
+
+/* Target 60% of the viewport width on desktop, but be responsive */
+.modal-60 { width: 60vw; max-width: 1000px; min-width: 320px; padding: 1.25rem; }
+
+/* Placeholder image in modal */
+.modal-image { width: 100%; height: auto; max-height: 360px; object-fit: cover; border-radius: 8px; background: #f3f4f6; display: block; }
+
+/* Modal content layout */
+.modal-content-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+@media (min-width: 768px) {
+	.modal-content-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* Typography tweaks */
+.lead { color: #475569; }
+
+/* Utility: responsive image constraint
+   Use this on logos or user-supplied images to prevent oversized assets from breaking layout.
+   Keeps aspect ratio and scales down on small screens. */
+.responsive-img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+/* Logo-specific constraints (desktop & mobile tweaks) */
+.constrain-logo {
+  max-width: 96px; /* desktop cap */
+  max-height: 96px;
+  width: auto;
+  height: auto;
+}
+@media (max-width: 640px) {
+  .constrain-logo { max-width: 72px; max-height: 72px; }
+}
+
+/* Ensure modal images also don't overflow their column */
+.modal-image {
+  max-width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+/* Modal pop-in/out animation */
+.modal-animate {
+  transition: transform 0.35s cubic-bezier(.4,2,.6,1), opacity 0.25s;
+  will-change: transform, opacity;
+}
+.modal-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.7) translateY(40px);
+}
+.modal-visible {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* Event state styles */
+.state-ended {
+  opacity: 0.65;
+  filter: grayscale(0.35);
+  background-color: #f8fafc; /* subtle muted background */
+  color: #94a3b8; /* slate-400 text */
+}
+
+.state-inprogress {
+  border-left: 4px solid #10B981; /* green-500 */
+  box-shadow: 0 6px 18px rgba(16,185,129,0.05);
+}
+
+.state-soon {
+  border-left: 4px solid #FBBF24; /* amber-400 */
+  box-shadow: 0 6px 18px rgba(251,191,36,0.06);
+}
+
+/* Admin flash & helper styles */
+.flash-item {
+  border-left: 4px solid rgba(0,0,0,0.04);
+}
+.flash-close {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+/* Small helpers for admin form visual polish */
+input[type="file"] { cursor: pointer; }
+.admin-note { font-size: 0.9rem; color: #64748b; }
+
+/* Toast notifications (used instead of alert()) */
+#toast-container { font-family: inherit; }
+.toast { min-width: 220px; max-width: 360px; border-left: 4px solid rgba(0,0,0,0.06); }
+.toast-error { border-left-color: #ef4444; }
+.toast-success { border-left-color: #10b981; }
+
+/* Slide animations for toast entrance/exit */
+@keyframes slideInFromRight {
+  from { transform: translateX(120%); opacity: 0; }
+  to   { transform: translateX(0); opacity: 1; }
+}
+@keyframes slideOutToRight {
+  from { transform: translateX(0); opacity: 1; }
+  to   { transform: translateX(120%); opacity: 0; }
+}
+
+.toast-enter {
+  animation: slideInFromRight 320ms cubic-bezier(.2,.9,.2,1) forwards;
+}
+.toast-exit {
+  animation: slideOutToRight 280ms cubic-bezier(.2,.9,.2,1) forwards;
+}

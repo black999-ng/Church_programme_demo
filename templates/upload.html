@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Admin — Upload Program</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  </head>
+  <body class="bg-slate-50 min-h-screen font-sans">
+    <div class="max-w-6xl mx-auto p-6">
+      <header class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0b2545]">Admin Panel</h1>
+        <nav class="flex items-center gap-3">
+          <a href="{{ url_for('index') }}" class="text-sm text-slate-600 hover:underline">View Public</a>
+          <a href="{{ url_for('download_pdf') }}" class="inline-flex items-center bg-yellow-400 text-[#0b2545] px-3 py-2 rounded font-semibold">Download PDF</a>
+        </nav>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="grid gap-2 mb-4">
+            {% for category, msg in messages %}
+              <div class="flash-item p-3 rounded flex items-center justify-between shadow-sm {{ 'bg-red-100 text-red-800' if category=='danger' else ('bg-yellow-50 text-yellow-800' if category=='warning' else 'bg-green-50 text-green-800') }}">
+                <div class="text-sm">{{ msg }}</div>
+                <button class="flash-close text-sm text-slate-500 hover:text-slate-800" aria-label="Dismiss">✕</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Main form column -->
+        <section class="lg:col-span-2 bg-white rounded-lg shadow p-6">
+          <h2 class="text-lg font-semibold text-[#0b2545] mb-4">Upload Program (Excel)</h2>
+          <form method="post" enctype="multipart/form-data" id="upload-form">
+            <label class="block mb-2 text-sm font-medium">Admin Password</label>
+            <input name="password" type="password" class="w-full mb-4 p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-300" placeholder="Enter admin password">
+
+            <label class="block mb-2 text-sm font-medium">Select Excel File</label>
+            <div class="flex items-center gap-3">
+              <label for="file-input" class="inline-flex items-center gap-2 cursor-pointer bg-gradient-to-r from-amber-400 to-yellow-300 text-[#0b2545] px-4 py-2 rounded-lg shadow hover:brightness-95">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 3a1 1 0 011-1h4a1 1 0 010 2H5v12h10V4h-3a1 1 0 110-2h4a1 1 0 011 1v14a1 1 0 01-1 1H4a1 1 0 01-1-1V3z" clip-rule="evenodd"/></svg>
+                <span class="text-sm font-medium">Choose file</span>
+              </label>
+              <input id="file-input" name="file" type="file" accept=".xls,.xlsx" class="hidden">
+              <div id="file-name" class="text-sm text-slate-500">No file selected</div>
+            </div>
+
+            <div class="mt-6 flex items-center gap-3">
+              <button type="submit" class="inline-flex items-center gap-2 bg-[#0b2545] text-white px-4 py-2 rounded-lg shadow hover:opacity-95">Upload</button>
+              <button type="reset" id="reset-btn" class="px-4 py-2 border rounded-lg">Reset</button>
+              <a href="{{ url_for('index') }}" class="ml-auto text-sm text-slate-600 hover:underline">Back to public view</a>
+            </div>
+          </form>
+
+          </form>
+
+            <!-- <hr class="my-8">
+            <h2 class="text-lg font-semibold text-[#0b2545] mb-4">Upload More Details (Excel)</h2>
+            <form method="post" enctype="multipart/form-data" id="more-details-form">
+              </form>
+              <hr class="my-8"> -->
+
+        </section>
+
+        <!-- Sidebar / Help column -->
+        <aside class="bg-white rounded-lg shadow p-5">
+          <h3 class="text-md font-semibold text-[#0b2545] mb-2">Quick Tips</h3>
+          <ul class="text-sm text-slate-600 space-y-2">
+            <li>• Accepts .xlsx and .xls files only.</li>
+            <li>• Password required. If you lose it, check `.env` or server admin.</li>
+            <li>• Uploading replaces <code class="bg-slate-100 px-1 rounded">program.xlsx</code> in the <code class="bg-slate-100 px-1 rounded">data/</code> folder.</li>
+          </ul>
+          <div class="mt-4">
+            <a href="{{ url_for('download_template') }}" class="block text-center bg-amber-100 text-amber-800 px-3 py-2 rounded-lg font-medium">Download Excel Template</a>
+          </div>
+          <div class="mt-6 text-sm text-slate-500">
+            <strong>Preview:</strong>
+            <p class="mt-2">Upload a file to replace the program. The app will auto-reload the schedule.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <script>
+      // Small UX script: show selected filename and validate extension client-side
+      let fileInput = document.getElementById('file-input');
+      const fileNameEl = document.getElementById('file-name');
+      const uploadForm = document.getElementById('upload-form');
+
+      function showToast(message, type = 'info') {
+        // create a small toast in the top-right of the page
+        const containerId = 'toast-container';
+        let container = document.getElementById(containerId);
+        if (!container) {
+          container = document.createElement('div');
+          container.id = containerId;
+          container.style.position = 'fixed';
+          container.style.top = '16px';
+          container.style.right = '16px';
+          container.style.zIndex = 9999;
+          document.body.appendChild(container);
+        }
+        const t = document.createElement('div');
+        t.className = 'toast ' + ('toast-' + type) + ' toast-enter';
+        t.textContent = message;
+        t.style.marginBottom = '8px';
+        t.style.padding = '10px 14px';
+        t.style.borderRadius = '8px';
+        t.style.boxShadow = '0 6px 18px rgba(2,6,23,0.2)';
+        t.style.color = type === 'error' ? '#7f1d1d' : (type === 'success' ? '#065f46' : '#0f172a');
+        t.style.background = type === 'error' ? '#fee2e2' : (type === 'success' ? '#ecfccb' : '#f8fafc');
+        container.appendChild(t);
+
+        // Remove after timeout with exit animation
+        const life = 3500;
+        // Schedule exit animation slightly before removal so it can play
+        setTimeout(() => {
+          // start exit animation
+          t.classList.remove('toast-enter');
+          t.classList.add('toast-exit');
+          // remove element after animation completes
+          t.addEventListener('animationend', () => {
+            try { t.remove(); } catch (e) {}
+          }, { once: true });
+        }, life);
+      }
+
+      // Ensure fileInput reference exists (in case DOM changed)
+      if (!fileInput) fileInput = uploadForm.querySelector('input[name="file"]');
+
+      if (fileInput) {
+        fileInput.addEventListener('change', (e) => {
+          const f = e.target.files[0];
+          if (!f) {
+            fileNameEl.textContent = 'No file selected';
+            return;
+          }
+          fileNameEl.textContent = f.name;
+        });
+      }
+
+      // Dismiss flash messages
+      document.querySelectorAll('.flash-close').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const el = e.target.closest('.flash-item');
+          if (el) el.remove();
+        });
+      });
+
+      // Client-side validation: prevent submit if no file or wrong extension
+      if (uploadForm) {
+        uploadForm.addEventListener('submit', (e) => {
+          // re-resolve file input in case it was reset
+          let fInput = document.getElementById('file-input') || uploadForm.querySelector('input[name="file"]');
+          const f = fInput && fInput.files ? fInput.files[0] : null;
+
+          // Debug helpers
+          const enableDebug = document.getElementById('enable-debug') && document.getElementById('enable-debug').checked;
+          const dbgOut = document.getElementById('debug-output');
+
+          function printDebug(obj) {
+            try {
+              const txt = JSON.stringify(obj, null, 2);
+              if (dbgOut) dbgOut.textContent = txt;
+              console.debug('Upload debug:', obj);
+            } catch (err) {
+              if (dbgOut) dbgOut.textContent = String(obj);
+              console.debug('Upload debug (raw):', obj);
+            }
+          }
+
+          // If debug enabled, gather diagnostics
+          if (enableDebug) {
+            const diag = {
+              time: new Date().toISOString(),
+              fileInputPresent: !!fInput,
+              filesLength: fInput && fInput.files ? fInput.files.length : 0,
+              fileInfo: f ? { name: f.name, size: f.size, type: f.type } : null,
+              passwordPresent: !!uploadForm.querySelector('input[name="password"]')
+            };
+            printDebug(diag);
+            // Pause in debugger when DevTools open
+            debugger;
+          }
+
+          if (!f) {
+            e.preventDefault();
+            showToast('Please select an Excel file to upload.', 'error');
+            if (fInput) fInput.focus();
+            return;
+          }
+          const allowed = ['.xls', '.xlsx'];
+          const name = f.name.toLowerCase();
+          if (!allowed.some(ext => name.endsWith(ext))) {
+            e.preventDefault();
+            showToast('Only .xls or .xlsx files are accepted.', 'error');
+            if (fInput) fInput.focus();
+            return;
+          }
+          // Let the form submit normally to server if validation passes
+        });
+      }
+    </script>
+  </body>
+</html>

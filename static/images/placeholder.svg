@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="g" x1="0" x2="1">
+      <stop offset="0" stop-color="#e2e8f0"/>
+      <stop offset="1" stop-color="#c7d2fe"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#g)"/>
+  <g fill="#0b2545" opacity="0.9" font-family="Arial, Helvetica, sans-serif">
+    <text x="50%" y="45%" text-anchor="middle" font-size="48">Event Image Placeholder</text>
+    <text x="50%" y="55%" text-anchor="middle" font-size="22" opacity="0.9">Replace this file with your event image</text>
+  </g>
+</svg>
